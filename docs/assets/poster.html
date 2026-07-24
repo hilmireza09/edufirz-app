@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1620px; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: #F5F8FF;
+    background: #0a0e1c;
+    position: relative;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* ambient glow blobs */
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55; }
+  .blob-1 { width: 620px; height: 620px; background: #2B7CEE; top: -220px; left: -180px; }
+  .blob-2 { width: 640px; height: 640px; background: #B152E0; top: -160px; right: -220px; opacity: 0.5; }
+  .blob-3 { width: 560px; height: 560px; background: #2B7CEE; bottom: -260px; left: 40%; opacity: 0.28; }
+  .grid-overlay {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 40%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 40%, transparent 85%);
+  }
+  .stage { position: relative; z-index: 2; width: 100%; height: 100%; padding: 68px 72px 56px; display: flex; flex-direction: column; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand-mark {
+    width: 74px; height: 74px; border-radius: 20px;
+    background: linear-gradient(135deg, #2B7CEE, #B152E0);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 34px rgba(43,124,238,0.45);
+  }
+  .brand-name { font-size: 46px; font-weight: 800; letter-spacing: -1px; }
+  .brand-name .a { color: #6FA8FF; }
+  .brand-name .b { color: #ffffff; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 22px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 19px; font-weight: 600; color: #E7ECF7;
+  }
+  .pill .dot { width: 11px; height: 11px; border-radius: 50%; background: #FACA38; box-shadow: 0 0 14px #FACA38; }
+
+  /* ---------- hero ---------- */
+  .hero { margin-top: 64px; }
+  .hero h1 { font-size: 78px; line-height: 1.04; font-weight: 800; letter-spacing: -2px; }
+  .grad { background: linear-gradient(100deg, #6FA8FF 10%, #C77DF0 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin-top: 26px; font-size: 25px; line-height: 1.5; color: #AEB9D4; max-width: 880px; }
+
+  /* ---------- section label ---------- */
+  .label { margin: 46px 0 22px; font-size: 17px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #7C88A6; }
+
+  /* ---------- feature cards ---------- */
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px; padding: 30px 30px 28px; display: flex; gap: 22px; align-items: flex-start;
+  }
+  .ic { width: 66px; height: 66px; border-radius: 18px; flex: 0 0 66px; display: flex; align-items: center; justify-content: center; }
+  .ic svg { width: 34px; height: 34px; }
+  .ic-blue { background: linear-gradient(135deg, #2B7CEE, #4C93FF); box-shadow: 0 10px 26px rgba(43,124,238,0.4); }
+  .ic-purple { background: linear-gradient(135deg, #B152E0, #C976F0); box-shadow: 0 10px 26px rgba(177,82,224,0.4); }
+  .ic-green { background: linear-gradient(135deg, #1FB56A, #33D07E); box-shadow: 0 10px 26px rgba(31,181,106,0.4); }
+  .ic-gold  { background: linear-gradient(135deg, #F0A81E, #FACA38); box-shadow: 0 10px 26px rgba(250,202,56,0.4); }
+  .card h3 { font-size: 27px; font-weight: 700; margin-bottom: 7px; }
+  .card p { font-size: 18px; line-height: 1.45; color: #A4AFC9; }
+
+  /* ---------- roles ---------- */
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .role {
+    border-radius: 22px; padding: 24px 26px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+  }
+  .role .rt { display: flex; align-items: center; gap: 13px; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .role .chip { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .role p { font-size: 16.5px; line-height: 1.4; color: #9AA6C2; }
+  .role.student { box-shadow: inset 0 2px 0 0 #2B7CEE; }
+  .role.teacher { box-shadow: inset 0 2px 0 0 #B152E0; }
+  .role.admin   { box-shadow: inset 0 2px 0 0 #FACA38; }
+  .chip.student { background: rgba(43,124,238,0.18); }
+  .chip.teacher { background: rgba(177,82,224,0.18); }
+  .chip.admin   { background: rgba(250,202,56,0.18); }
+
+  /* ---------- stats ---------- */
+  .stats { margin-top: 40px; display: flex; align-items: center; justify-content: space-between;
+           padding: 26px 40px; border-radius: 22px;
+           background: linear-gradient(100deg, rgba(43,124,238,0.16), rgba(177,82,224,0.16));
+           border: 1px solid rgba(255,255,255,0.12); }
+  .stat { text-align: center; }
+  .stat .n { font-size: 40px; font-weight: 800; background: linear-gradient(100deg,#6FA8FF,#C77DF0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .l { font-size: 15.5px; color: #9AA6C2; margin-top: 3px; letter-spacing: 0.4px; }
+  .divider { width: 1px; height: 46px; background: rgba(255,255,255,0.16); }
+
+  /* ---------- footer / cta ---------- */
+  .footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 40px; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 20px 40px; border-radius: 999px; font-size: 24px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, #2B7CEE, #B152E0);
+    box-shadow: 0 14px 40px rgba(120,80,220,0.5);
+  }
+  .cta svg { width: 24px; height: 24px; }
+  .foot-note { text-align: right; }
+  .foot-note .t { font-size: 21px; font-weight: 600; color: #E7ECF7; }
+  .foot-note .s { font-size: 16px; color: #8A96B4; margin-top: 4px; }
+  .tags { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .tag { font-size: 14px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #B9C3DC; }
+</style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="stage">
+    <!-- Header -->
+    <div class="top">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"/>
+          </svg>
+        </div>
+        <div class="brand-name"><span class="a">Edu</span><span class="b">Firz</span></div>
+      </div>
+      <div class="pill"><span class="dot"></span> Transform Your Learning Journey</div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Where <span class="grad">Students &amp; Teachers</span><br/>Learn Better, Together</h1>
+      <p>One interactive platform for classes, quizzes, flashcards and community — built to make teaching effortless and learning stick.</p>
+    </div>
+
+    <!-- Features -->
+    <div class="label">◆ Four Powerful Ways to Learn</div>
+    <div class="features">
+      <div class="card">
+        <div class="ic ic-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 5V3h14v16h-2"/><path d="M7 10h6M7 14h4"/></svg>
+        </div>
+        <div><h3>Flashcards</h3><p>Study smart with animated flip cards, hints, images &amp; shareable decks.</p></div>
+      </div>
+      <div class="card">
+        <div class="ic ic-purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+        </div>
+        <div><h3>Quizzes</h3><p>Timed, auto-graded tests with 5 question types &amp; instant explanations.</p></div>
+      </div>
+      <div class="card">
+        <div class="ic ic-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div><h3>Classes</h3><p>Google-Classroom-style spaces — announcements, classwork &amp; a join code.</p></div>
+      </div>
+      <div class="card">
+        <div class="ic ic-gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1a1205" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+        </div>
+        <div><h3>Forum</h3><p>Ask, answer &amp; up-vote in a community Q&amp;A that marks the best solutions.</p></div>
+      </div>
+    </div>
+
+    <!-- Roles -->
+    <div class="label">◆ Built for Everyone</div>
+    <div class="roles">
+      <div class="role student">
+        <div class="rt"><span class="chip student">🎓</span> Student</div>
+        <p>Join classes, study, take quizzes &amp; track your progress.</p>
+      </div>
+      <div class="role teacher">
+        <div class="rt"><span class="chip teacher">🧑‍🏫</span> Teacher</div>
+        <p>Create classes &amp; quizzes, assign work, grade &amp; announce.</p>
+      </div>
+      <div class="role admin">
+        <div class="rt"><span class="chip admin">🛡️</span> Admin</div>
+        <p>Oversee the platform, manage roles &amp; moderate content.</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat"><div class="n">5</div><div class="l">Core Modules</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="n">3</div><div class="l">User Roles</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="n">5</div><div class="l">Question Types</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="n">4.9<span style="font-size:22px">/5</span></div><div class="l">Learner Rating</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="n">100%</div><div class="l">Free to Start</div></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div>
+        <div class="cta">
+          Get Started Free
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </div>
+        <div class="tags">
+          <span class="tag">Dashboard &amp; Analytics</span>
+          <span class="tag">Google Sign-in</span>
+          <span class="tag">Dark Mode</span>
+          <span class="tag">Secure by design</span>
+        </div>
+      </div>
+      <div class="foot-note">
+        <div class="t">Start learning today</div>
+        <div class="s">EduFirz — Connecting Students &amp; Teachers</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
